@@ -1,0 +1,16 @@
+node_modules/
+.vercel/
+.cache/
+dist/
+build/
+
+*.log
+server.out.log
+server.err.log
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+*.tmp
+*.temp

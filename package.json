@@ -1,0 +1,13 @@
+{
+  "name": "prime-hr-post-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "preview": "node dev-server.mjs",
+    "start": "node dev-server.mjs",
+    "build": "node scripts/verify-build.mjs",
+    "test": "npm run build"
+  }
+}

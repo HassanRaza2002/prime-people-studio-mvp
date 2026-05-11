@@ -13,37 +13,18 @@ export function createWelcomeKitsPage({ initialView = "hr" } = {}) {
     <header class="moments-header welcome-kits-header">
       <div>
         <p class="eyebrow">People Operations Studio</p>
-        <h1>Welcome Kits</h1>
-        <p class="page-subtitle">Prepare and share starter assets for new joiners without opening a design tool.</p>
+        <h1>${isEmployeeView ? "My Welcome Kit" : "Welcome Kits"}</h1>
+        <p class="page-subtitle">${
+          isEmployeeView
+            ? "Employee-side starter assets ready to copy, download, and use."
+            : "HR-side starter kits for preparing and sharing new joiner assets."
+        }</p>
       </div>
+      <span class="status-pill">${isEmployeeView ? "Employee Side" : "HR Side"}</span>
     </header>
 
-    <div class="welcome-kit-tabs" role="tablist" aria-label="Welcome kit views">
-      <button class="welcome-kit-tab ${isEmployeeView ? "" : "active"}" type="button" data-kit-view="hr" role="tab" aria-selected="${String(!isEmployeeView)}">HR Kits</button>
-      <button class="welcome-kit-tab ${isEmployeeView ? "active" : ""}" type="button" data-kit-view="employee" role="tab" aria-selected="${String(isEmployeeView)}">My Welcome Kit</button>
-    </div>
-
-    <section class="welcome-kit-view" data-kit-panel="hr" ${isEmployeeView ? "hidden" : ""}>
-      ${hrWelcomeKitsHtml()}
-    </section>
-    <section class="welcome-kit-view" data-kit-panel="employee" ${isEmployeeView ? "" : "hidden"}>
-      ${employeeWelcomeKitHtml(welcomeKitEmployees[0])}
-    </section>
+    ${isEmployeeView ? employeeWelcomeKitHtml(welcomeKitEmployees[0]) : hrWelcomeKitsHtml()}
   `;
-
-  page.querySelectorAll("[data-kit-view]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const view = button.dataset.kitView;
-      page.querySelectorAll("[data-kit-view]").forEach((tab) => {
-        const active = tab.dataset.kitView === view;
-        tab.classList.toggle("active", active);
-        tab.setAttribute("aria-selected", String(active));
-      });
-      page.querySelectorAll("[data-kit-panel]").forEach((panel) => {
-        panel.hidden = panel.dataset.kitPanel !== view;
-      });
-    });
-  });
 
   page.querySelectorAll("[data-preview-kit]").forEach((button) => {
     button.addEventListener("click", () => {

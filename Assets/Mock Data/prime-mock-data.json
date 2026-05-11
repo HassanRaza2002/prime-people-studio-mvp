@@ -554,6 +554,23 @@
       "outlookSubject": "Client Feedback Recognition: Ashar",
       "outlookBody": "Hi team,\n\nWe received wonderful client feedback for Ashar. His diligence, promptness, and attention to detail stood out and reflect our value of Relentless Excellence.\n\nBest,\nPrime HR",
       "reminderNote": "Review details before sending"
+    },
+    {
+      "id": "moment-client-feedback-usama",
+      "type": "client_feedback",
+      "title": "Client Feedback Recognition: Usama",
+      "employeeId": "emp-usama-maud",
+      "dueDate": "2026-05-18",
+      "status": "Needs Review",
+      "templateType": "client_feedback",
+      "primaryAction": "Review",
+      "feedbackText": "Usama handled the escalation with clarity, speed, and strong ownership. The client specifically appreciated his follow-through.",
+      "clientName": "US-Based Leading MSP",
+      "valueTag": "Client-Centered Partnerships",
+      "internalMessage": "Hi team, sharing a client appreciation moment for Usama. His ownership and follow-through helped turn an escalation into a positive client experience.",
+      "outlookSubject": "Client Feedback Recognition: Usama",
+      "outlookBody": "Hi team,\n\nWe received positive client feedback for Usama. His clarity, speed, and follow-through were appreciated by the client and reflect our commitment to client-centered partnerships.\n\nBest,\nPrime HR",
+      "reminderNote": "Review feedback copy before sending"
     }
   ],
   "welcomeKits": [

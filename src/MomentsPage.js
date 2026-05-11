@@ -105,6 +105,7 @@ export function createMomentsPage() {
   const page = document.createElement("main");
   page.className = "content-shell moments-page";
   let activePeriod = "week";
+  let activeAnchorDate = new Date("2026-05-11T12:00:00");
   let activeType = "all";
   let activeSort = "date";
   const completedIds = readCompletedMomentIds();
@@ -112,7 +113,8 @@ export function createMomentsPage() {
   const renderRows = () => {
     const list = page.querySelector("#moments-list");
     if (!list) return;
-    const visibleMoments = filteredMoments({ period: activePeriod, type: activeType, sort: activeSort, completedIds });
+    const visibleMoments = filteredMoments({ period: activePeriod, anchorDate: activeAnchorDate, type: activeType, sort: activeSort, completedIds });
+    page.querySelector("#moment-period-label").textContent = periodLabel(activePeriod, activeAnchorDate);
     page.querySelector("#moments-summary-grid").innerHTML = buildVisibleSummaryCards(visibleMoments, completedIds)
       .map((card) => summaryCardHtml(card))
       .join("");
@@ -140,10 +142,15 @@ export function createMomentsPage() {
           <h2 id="upcoming-moments-title">Upcoming Moments</h2>
         </div>
         <div class="moments-filter-bar" aria-label="Moment filters">
-          <div class="segmented-control" role="group" aria-label="Time range">
-            <button class="active" type="button" data-period-filter="week">This week</button>
-            <button type="button" data-period-filter="month">This month</button>
-            <button type="button" data-period-filter="year">This year</button>
+          <div class="moment-period-picker" aria-label="Date range">
+            <button class="tertiary-button period-step-button" type="button" data-period-step="-1" aria-label="Previous period">${iconSvg("chevron-left")}</button>
+            <strong id="moment-period-label">This week</strong>
+            <button class="tertiary-button period-step-button" type="button" data-period-step="1" aria-label="Next period">${iconSvg("chevron-right")}</button>
+          </div>
+          <div class="segmented-control compact-period-toggle" role="group" aria-label="Time range">
+            <button class="active" type="button" data-period-filter="week">Week</button>
+            <button type="button" data-period-filter="month">Month</button>
+            <button type="button" data-period-filter="year">Year</button>
           </div>
           <select id="moment-type-filter" aria-label="Moment type">
             <option value="all">All types</option>
@@ -168,6 +175,12 @@ export function createMomentsPage() {
     button.addEventListener("click", () => {
       activePeriod = button.dataset.periodFilter;
       page.querySelectorAll("[data-period-filter]").forEach((item) => item.classList.toggle("active", item === button));
+      renderRows();
+    });
+  });
+  page.querySelectorAll("[data-period-step]").forEach((button) => {
+    button.addEventListener("click", () => {
+      activeAnchorDate = shiftPeriod(activeAnchorDate, activePeriod, Number(button.dataset.periodStep));
       renderRows();
     });
   });
@@ -485,12 +498,11 @@ function closeMomentModal() {
   document.querySelector(".moment-modal-overlay")?.remove();
 }
 
-function filteredMoments({ period, type, sort, completedIds }) {
-  const now = new Date("2026-05-11T12:00:00");
+function filteredMoments({ period, anchorDate, type, sort, completedIds }) {
   return mockMoments
     .filter((moment) => {
       const due = parseMomentDate(moment.rawDueDate);
-      return isInPeriod(due, now, period);
+      return isInPeriod(due, anchorDate, period);
     })
     .filter((moment) => type === "all" || moment.type === type)
     .sort((a, b) => {
@@ -507,8 +519,38 @@ function filteredMoments({ period, type, sort, completedIds }) {
 function isInPeriod(due, now, period) {
   if (period === "month") return due.getFullYear() === now.getFullYear() && due.getMonth() === now.getMonth();
   if (period === "year") return due.getFullYear() === now.getFullYear();
-  const days = Math.round((due - now) / 86400000);
-  return days >= -1 && days <= 7;
+  const start = startOfWeek(now);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 7);
+  return due >= start && due < end;
+}
+
+function shiftPeriod(date, period, direction) {
+  const next = new Date(date);
+  if (period === "year") next.setFullYear(next.getFullYear() + direction);
+  else if (period === "month") next.setMonth(next.getMonth() + direction);
+  else next.setDate(next.getDate() + direction * 7);
+  return next;
+}
+
+function periodLabel(period, date) {
+  if (period === "year") return String(date.getFullYear());
+  if (period === "month") return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(date);
+  const start = startOfWeek(date);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+  const startLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(start);
+  const endLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(end);
+  return `${startLabel} - ${endLabel}`;
+}
+
+function startOfWeek(date) {
+  const start = new Date(date);
+  const day = start.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  start.setDate(start.getDate() + diff);
+  start.setHours(0, 0, 0, 0);
+  return start;
 }
 
 function buildVisibleSummaryCards(moments, completedIds) {
@@ -532,14 +574,14 @@ function parseMomentDate(value) {
 
 function readCompletedMomentIds() {
   try {
-    return new Set(JSON.parse(localStorage.getItem("prime.completedMoments") || "[]"));
+    return new Set(JSON.parse(localStorage.getItem("prime.completedMoments.v2") || "[]"));
   } catch {
     return new Set();
   }
 }
 
 function saveCompletedMomentIds(ids) {
-  localStorage.setItem("prime.completedMoments", JSON.stringify([...ids]));
+  localStorage.setItem("prime.completedMoments.v2", JSON.stringify([...ids]));
 }
 
 async function copyText(text, message) {
@@ -670,6 +712,8 @@ function iconSvg(name) {
     "align-right": '<path d="M4 6h16" /><path d="M10 12h10" /><path d="M6 18h14" />',
     upload: '<path d="M12 3v12" /><path d="M7 8l5 -5l5 5" /><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-4" />',
     reset: '<path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />',
+    "chevron-left": '<path d="M15 6l-6 6l6 6" />',
+    "chevron-right": '<path d="M9 6l6 6l-6 6" />',
   };
   return `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons["calendar-event"]}</svg>`;
 }

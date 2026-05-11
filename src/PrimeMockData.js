@@ -46,7 +46,7 @@ export const automationMoments = generateAutomationMoments();
 export const manualMoments = primeMockData.moments
   .filter((moment) => ["event", "client_feedback"].includes(moment.type))
   .map(normalizeMoment);
-export const mockMoments = sortMoments([...automationMoments, ...manualMoments]);
+export const mockMoments = sortMoments(dedupeMoments([...automationMoments, ...manualMoments]));
 export const summaryCards = buildSummaryCards(mockMoments);
 
 export const welcomeKitEmployees = primeMockData.welcomeKits.map(normalizeWelcomeKit);
@@ -127,8 +127,17 @@ function generateAutomationMoments() {
     ...generateBirthdayMoments(),
     ...generateNewJoinerMoments(),
     ...generatePromotionMoments(),
-    ...generateWelcomeKitMoments(),
   ].map(normalizeMoment);
+}
+
+function dedupeMoments(moments) {
+  const seen = new Set();
+  return moments.filter((moment) => {
+    const key = `${moment.employeeId || moment.id}:${moment.templateType}:${moment.rawDueDate}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function generateBirthdayMoments() {

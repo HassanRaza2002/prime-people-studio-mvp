@@ -237,7 +237,10 @@ function setFrameState(frame, state) {
   frame.dataset.imageY = String(state.y);
   frame.dataset.imageScale = String(state.scale);
   const image = frame.querySelector(".employee-photo");
-  if (image) image.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+  if (image) {
+    image.style.objectPosition = `calc(50% + ${state.x}px) calc(50% + ${state.y}px)`;
+    image.style.transform = `scale(${state.scale})`;
+  }
 }
 
 function readTransform(transform = "") {

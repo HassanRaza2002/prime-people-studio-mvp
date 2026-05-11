@@ -167,6 +167,11 @@ h2 {
 }
 
 .status-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  white-space: nowrap;
   border: 1px solid #cfe5fb;
   border-radius: 999px;
   padding: 10px 14px;
@@ -539,8 +544,39 @@ h2 {
 .moments-filter-bar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.moment-period-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid #dfe7f1;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.moment-period-picker strong {
+  min-width: 148px;
+  color: var(--dark-navy);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.period-step-button {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+
+.compact-period-toggle button {
+  min-width: 64px;
 }
 
 .segmented-control {
@@ -852,6 +888,19 @@ h2 {
   margin-left: auto;
 }
 
+.preview-card.inline-editing > .card-heading > div:not(.inline-edit-shell) {
+  display: none;
+}
+
+.preview-card.inline-editing .card-heading {
+  justify-content: flex-end;
+}
+
+.preview-card.inline-editing .inline-edit-shell {
+  width: 100%;
+  justify-content: flex-end;
+}
+
 .inline-edit-toggle {
   order: 2;
   min-height: 34px;
@@ -1099,6 +1148,7 @@ h2 {
 
 .welcome-kits-header {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 18px;
 }

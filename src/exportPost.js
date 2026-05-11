@@ -363,10 +363,11 @@ function readImageTransform(imageElement) {
   const style = imageElement.style.transform || "";
   const translate = style.match(/translate\(([-0-9.]+)px,\s*([-0-9.]+)px\)/);
   const scale = style.match(/scale\(([-0-9.]+)\)/);
+  const frame = imageElement.closest("[data-image-x], [data-image-y], [data-image-scale]");
   return {
-    x: translate ? Number(translate[1]) : 0,
-    y: translate ? Number(translate[2]) : 0,
-    scale: scale ? Number(scale[1]) : 1,
+    x: translate ? Number(translate[1]) : Number(frame?.dataset.imageX || 0),
+    y: translate ? Number(translate[2]) : Number(frame?.dataset.imageY || 0),
+    scale: scale ? Number(scale[1]) : Number(frame?.dataset.imageScale || 1),
   };
 }
 
